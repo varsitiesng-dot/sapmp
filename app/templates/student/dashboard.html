@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}My Projects{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="page-eyebrow">Student registry</span>
+    <h1>My projects</h1>
+    <p>{{ current_user.full_name }} · {{ current_user.level or "," }} · {{ current_user.department }}</p>
+  </div>
+  <a href="{{ url_for('student.submit_topic') }}" class="btn btn-primary">Submit new topic</a>
+</div>
+
+{% if topics %}
+<table>
+  <thead>
+    <tr>
+      <th>Title</th>
+      <th>Status</th>
+      <th>Supervisor</th>
+      <th>Documents</th>
+      <th>Submitted</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for topic in topics %}
+    <tr>
+      <td><strong>{{ topic.title }}</strong></td>
+      <td><span class="badge badge-{{ topic.status }}">{{ topic.status }}</span></td>
+      <td>{{ topic.supervisor.full_name if topic.supervisor else "Unassigned" }}</td>
+      <td>{{ topic.documents|length }}</td>
+      <td class="mono">{{ topic.created_at.strftime("%d %b %Y") }}</td>
+      <td><a href="{{ url_for('student.view_topic', topic_id=topic.id) }}" class="btn btn-secondary btn-sm">Open</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state card">
+  <div class="glyph">§</div>
+  <p>You haven't submitted a project topic yet.</p>
+  <a href="{{ url_for('student.submit_topic') }}" class="btn btn-primary" style="margin-top:12px;">Submit your first topic</a>
+</div>
+{% endif %}
+
+{% endblock %}

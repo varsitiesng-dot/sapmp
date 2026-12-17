@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.title }}{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="page-eyebrow">Project record #{{ topic.id }}</span>
+    <h1>{{ topic.title }}</h1>
+    <p>Status: <span class="badge badge-{{ topic.status }}">{{ topic.status }}</span>
+      &nbsp;·&nbsp; Supervisor: {{ topic.supervisor.full_name if topic.supervisor else "Unassigned" }}</p>
+  </div>
+  <a href="{{ url_for('student.dashboard') }}" class="btn btn-secondary">Back to my projects</a>
+</div>
+
+{% if topic.abstract %}
+<div class="card">
+  <div class="card-title">Abstract</div>
+  <p style="font-size:14px; color:var(--ink-soft); line-height:1.6;">{{ topic.abstract }}</p>
+</div>
+{% endif %}
+
+{% if topic.status == 'rejected' and topic.supervisor_comment %}
+<div class="card" style="border-left:4px solid var(--seal-red);">
+  <div class="card-title">Supervisor feedback</div>
+  <p style="font-size:14px;">{{ topic.supervisor_comment }}</p>
+</div>
+{% elif topic.status == 'approved' and topic.supervisor_comment %}
+<div class="card" style="border-left:4px solid var(--green-ok);">
+  <div class="card-title">Supervisor comment</div>
+  <p style="font-size:14px;">{{ topic.supervisor_comment }}</p>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-title">Upload a document</div>
+  <p class="hint" style="margin-bottom:14px;">PDF or DOCX, up to 25MB. Each upload is automatically screened for similarity against the archive.</p>
+  <form method="POST" action="{{ url_for('student.upload_document', topic_id=topic.id) }}" enctype="multipart/form-data">
+    <div class="grid-2">
+      <div class="field">
+        <label for="doc_type">Document type</label>
+        <select id="doc_type" name="doc_type">
+          <option value="proposal">Proposal</option>
+          <option value="chapter">Chapter</option>
+          <option value="full_report">Full report</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="document">File</label>
+        <input type="file" id="document" name="document" accept=".pdf,.docx" required>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Upload &amp; check</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">Uploaded documents</div>
+  {% if topic.documents %}
+  <table>
+    <thead><tr><th>File</th><th>Type</th><th>Uploaded</th><th></th></tr></thead>
+    <tbody>
+      {% for doc in topic.documents|sort(attribute='uploaded_at', reverse=true) %}
+      <tr>
+        <td>{{ doc.filename }}</td>
+        <td>{{ doc.doc_type.replace('_',' ')|title }}</td>
+        <td class="mono">{{ doc.uploaded_at.strftime("%d %b %Y, %H:%M") }}</td>
+        <td class="btn-row">
+          {% if doc.similarity_reports %}
+          <a href="{{ url_for('student.view_report', document_id=doc.id) }}" class="btn btn-secondary btn-sm">Similarity report</a>
+          {% endif %}
+          <a href="{{ url_for('student.download_document', document_id=doc.id) }}" class="btn btn-secondary btn-sm">Download</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted" style="font-size:13px;">No documents uploaded yet.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

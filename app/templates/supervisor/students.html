@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My Students{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="page-eyebrow">Supervisor workspace</span>
+    <h1>My students</h1>
+  </div>
+  <a href="{{ url_for('supervisor.dashboard') }}" class="btn btn-secondary">Back to queue</a>
+</div>
+
+{% if topics %}
+<table>
+  <thead><tr><th>Student</th><th>Title</th><th>Status</th><th>Documents</th><th></th></tr></thead>
+  <tbody>
+    {% for topic in topics %}
+    <tr>
+      <td>{{ topic.student.full_name }}</td>
+      <td>{{ topic.title }}</td>
+      <td><span class="badge badge-{{ topic.status }}">{{ topic.status }}</span></td>
+      <td>{{ topic.documents|length }}</td>
+      <td><a href="{{ url_for('supervisor.review_topic', topic_id=topic.id) }}" class="btn btn-secondary btn-sm">Open</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state card">
+  <div class="glyph">§</div>
+  <p>No students have submitted topics to you yet.</p>
+</div>
+{% endif %}
+
+{% endblock %}

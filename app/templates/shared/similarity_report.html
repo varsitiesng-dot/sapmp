@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Similarity Report{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="page-eyebrow">Similarity report</span>
+    <h1>{{ document.filename }}</h1>
+    <p>Project: {{ topic.title }}</p>
+  </div>
+  {% if current_user.role == 'student' %}
+  <a href="{{ url_for('student.view_topic', topic_id=topic.id) }}" class="btn btn-secondary">Back to project</a>
+  {% elif current_user.role == 'supervisor' %}
+  <a href="{{ url_for('supervisor.review_topic', topic_id=topic.id) }}" class="btn btn-secondary">Back to review</a>
+  {% endif %}
+</div>
+
+{% if reports %}
+  {% for report in reports %}
+  {% set score = report.overall_score %}
+  {% set band = 'high' if score >= 0.75 else ('medium' if score >= 0.45 else 'low') %}
+  {% set band_label = 'High similarity, likely overlap' if band == 'high' else ('Moderate similarity, review advised' if band == 'medium' else 'Low similarity, within normal range') %}
+
+  <div class="card">
+    <div class="stamp-row" style="margin-bottom: 18px;">
+      <div class="stamp band-{{ band }}">
+        <span class="stamp-value">{{ (score * 100)|round|int }}%</span>
+        <span class="stamp-caption">overall</span>
+      </div>
+      <div class="stamp-desc">
+        <h4>{{ band_label }}</h4>
+        <p>Compared against: {{ report.matched_document.filename if report.matched_document else "archive" }}
+          {% if report.matched_document %} (project: {{ report.matched_document.topic.title }}){% endif %}</p>
+      </div>
+    </div>
+
+    <div class="metric-row">
+      <span class="metric-label">LEXICAL (TF-IDF)</span>
+      <div class="metric-track"><div class="metric-fill" style="width:{{ (report.tfidf_score * 100)|round|int }}%;"></div></div>
+      <span class="metric-value">{{ (report.tfidf_score * 100)|round|int }}%</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">SEMANTIC / PARAPHRASE</span>
+      <div class="metric-track"><div class="metric-fill" style="width:{{ (report.semantic_score * 100)|round|int }}%;"></div></div>
+      <span class="metric-value">{{ (report.semantic_score * 100)|round|int }}%</span>
+    </div>
+
+    {% if report.sections_parsed %}
+    <hr class="divider">
+    <div class="card-title" style="font-size:14px;">Flagged sections</div>
+    {% for section in report.sections_parsed %}
+    <div class="excerpt-pair">
+      <div class="excerpt-col">
+        <h5>This document</h5>
+        <p>{{ section.query }}…</p>
+      </div>
+      <div class="excerpt-col">
+        <h5>Matched source ({{ (section.score * 100)|round|int }}%)</h5>
+        <p>{{ section.matched }}…</p>
+      </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+<div class="empty-state card">
+  <div class="glyph">§</div>
+  <p>No comparable documents were in the archive at the time of this upload.</p>
+</div>
+{% endif %}
+
+{% endblock %}

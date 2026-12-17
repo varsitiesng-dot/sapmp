@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Similarity Reports{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="page-eyebrow">System administration</span>
+    <h1>Similarity reports</h1>
+    <p>Highest similarity scores across the entire document archive.</p>
+  </div>
+</div>
+
+<div class="card">
+  <table>
+    <thead><tr><th>Document</th><th>Matched with</th><th>Score</th><th>Generated</th></tr></thead>
+    <tbody>
+      {% for r in reports %}
+      {% set band = 'rejected' if r.overall_score >= 0.75 else ('pending' if r.overall_score >= 0.45 else 'approved') %}
+      <tr>
+        <td>{{ r.document.filename }} <span class="muted" style="font-size:11px;">({{ r.document.topic.title }})</span></td>
+        <td>{{ r.matched_document.filename if r.matched_document else "," }}</td>
+        <td><span class="badge badge-{{ band }}">{{ (r.overall_score * 100)|round|int }}%</span></td>
+        <td class="mono">{{ r.generated_at.strftime("%d %b %Y") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

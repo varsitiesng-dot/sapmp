@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Admin Overview{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="page-eyebrow">System administration</span>
+    <h1>Registry overview</h1>
+  </div>
+</div>
+
+<div class="grid-3" style="margin-bottom: 18px;">
+  <div class="stat-tile"><div class="num">{{ stats.total_students }}</div><div class="label">Students</div></div>
+  <div class="stat-tile"><div class="num">{{ stats.total_supervisors }}</div><div class="label">Supervisors</div></div>
+  <div class="stat-tile"><div class="num">{{ stats.total_topics }}</div><div class="label">Topics submitted</div></div>
+</div>
+<div class="grid-3" style="margin-bottom: 18px;">
+  <div class="stat-tile gold"><div class="num">{{ stats.pending_topics }}</div><div class="label">Pending review</div></div>
+  <div class="stat-tile ok"><div class="num">{{ stats.approved_topics }}</div><div class="label">Approved</div></div>
+  <div class="stat-tile warn"><div class="num">{{ stats.rejected_topics }}</div><div class="label">Rejected</div></div>
+</div>
+<div class="grid-2" style="margin-bottom: 30px;">
+  <div class="stat-tile"><div class="num">{{ stats.total_documents }}</div><div class="label">Documents in archive</div></div>
+  <div class="stat-tile warn"><div class="num">{{ stats.high_similarity_flags }}</div><div class="label">High-similarity flags</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Under-researched areas</div>
+    <p class="hint" style="margin-bottom:12px;">Domain keywords that appear least often across submitted topics, potential gaps for future project ideas.</p>
+    {% for area in underresearched %}
+    <span class="chip">{{ area }}</span>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">Recent activity</div>
+    {% if recent_logs %}
+    <table>
+      <tbody>
+        {% for log in recent_logs %}
+        <tr>
+          <td style="font-size:12.5px;">{{ log.action.replace('_',' ') }}</td>
+          <td class="mono" style="font-size:11px; text-align:right; color:var(--ink-soft);">{{ log.created_at.strftime("%d %b, %H:%M") }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted" style="font-size:13px;">No activity recorded yet.</p>
+    {% endif %}
+    <a href="{{ url_for('admin.audit_log') }}" class="btn btn-secondary btn-sm" style="margin-top:12px;">View full audit log</a>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Submit Topic{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="page-eyebrow">New submission</span>
+    <h1>Submit a project topic</h1>
+    <p>We'll check it against the departmental archive as you type.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Topic details</div>
+    <form method="POST" action="{{ url_for('student.submit_topic') }}" id="topic-form">
+      <div class="field">
+        <label for="title">Project title</label>
+        <input type="text" id="title" name="title" required autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="abstract">Abstract / summary (optional)</label>
+        <textarea id="abstract" name="abstract" rows="6"></textarea>
+      </div>
+      <div class="field">
+        <label for="supervisor_id">Preferred supervisor</label>
+        <select id="supervisor_id" name="supervisor_id">
+          <option value="">, Select a supervisor,</option>
+          {% for s in supervisors %}
+          <option value="{{ s.id }}">{{ s.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Submit topic</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Uniqueness check</div>
+    <p class="muted" style="font-size:13px;" id="check-status">Start typing a title to see how it compares with existing topics.</p>
+    <div id="check-results"></div>
+  </div>
+</div>
+
+<script>
+const titleInput = document.getElementById('title');
+const statusEl = document.getElementById('check-status');
+const resultsEl = document.getElementById('check-results');
+let debounceTimer;
+
+titleInput.addEventListener('input', () => {
+  clearTimeout(debounceTimer);
+  const title = titleInput.value.trim();
+  if (title.length < 8) {
+    statusEl.textContent = 'Start typing a title to see how it compares with existing topics.';
+    resultsEl.innerHTML = '';
+    return;
+  }
+  statusEl.textContent = 'Checking…';
+  debounceTimer = setTimeout(() => runCheck(title), 500);
+});
+
+async function runCheck(title) {
+  try {
+    const res = await fetch("{{ url_for('student.check_similarity_ajax') }}", {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title })
+    });
+    const data = await res.json();
+    renderResults(data);
+  } catch (e) {
+    statusEl.textContent = 'Could not run the check right now.';
+  }
+}
+
+function renderResults(data) {
+  const matches = data.matches || [];
+  if (matches.length === 0 || matches[0].score < 0.2) {
+    statusEl.textContent = 'No close matches found in the archive, looks reasonably original.';
+    resultsEl.innerHTML = '';
+    return;
+  }
+
+  const top = matches[0];
+  let band = 'low', bandLabel = 'Low overlap';
+  if (top.score >= 0.75) { band = 'high'; bandLabel = 'Very close match'; }
+  else if (top.score >= 0.45) { band = 'medium'; bandLabel = 'Moderate overlap'; }
+
+  statusEl.textContent = '';
+
+  let html = `<div class="stamp-row" style="margin-bottom:14px;">
+      <div class="stamp band-${band}">
+        <span class="stamp-value">${Math.round(top.score * 100)}%</span>
+        <span class="stamp-caption">match</span>
+      </div>
+      <div class="stamp-desc">
+        <h4>${bandLabel}</h4>
+        <p>Closest: "${escapeHtml(top.title)}"</p>
+      </div>
+    </div>`;
+
+  if (data.suggestions && data.suggestions.length) {
+    html += '<p class="hint" style="margin-bottom:6px;">Consider a more distinct angle, for example:</p><ul style="font-size:13px; padding-left:18px; color:#5c584f;">';
+    data.suggestions.forEach(s => { html += `<li>${escapeHtml(s)}</li>`; });
+    html += '</ul>';
+  }
+
+  resultsEl.innerHTML = html;
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Create an account</h1>
+    <p class="auth-sub">Register as a student or supervisor in the Department of Computer Engineering.</p>
+
+    <form method="POST" action="{{ url_for('auth.register') }}">
+      <div class="field">
+        <label for="full_name">Full name</label>
+        <input type="text" id="full_name" name="full_name" required autofocus>
+      </div>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" required>
+      </div>
+      <div class="field">
+        <label for="matric_or_staff_no">Matric / Staff number</label>
+        <input type="text" id="matric_or_staff_no" name="matric_or_staff_no">
+      </div>
+      <div class="field">
+        <label for="role">I am a</label>
+        <select id="role" name="role" onchange="document.getElementById('level_field').style.display = this.value === 'student' ? 'block' : 'none'">
+          <option value="student">Student (ND II / HND II)</option>
+          <option value="supervisor">Supervisor</option>
+        </select>
+      </div>
+      <div class="field" id="level_field">
+        <label for="level">Level</label>
+        <select id="level" name="level">
+          <option value="ND II">ND II</option>
+          <option value="HND II">HND II</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required minlength="8">
+        <p class="hint">At least 8 characters.</p>
+      </div>
+      <div class="field">
+        <label for="confirm_password">Confirm password</label>
+        <input type="password" id="confirm_password" name="confirm_password" required minlength="8">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Create account</button>
+    </form>
+
+    <p class="auth-switch">
+      Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

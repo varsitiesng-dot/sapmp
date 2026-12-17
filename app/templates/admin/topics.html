@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Topics{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="page-eyebrow">System administration</span>
+    <h1>All topics</h1>
+  </div>
+</div>
+
+<div class="btn-row" style="margin-bottom:18px;">
+  <a href="{{ url_for('admin.topics') }}" class="btn btn-sm {{ 'btn-primary' if not status_filter else 'btn-secondary' }}">All</a>
+  <a href="{{ url_for('admin.topics', status='pending') }}" class="btn btn-sm {{ 'btn-primary' if status_filter=='pending' else 'btn-secondary' }}">Pending</a>
+  <a href="{{ url_for('admin.topics', status='approved') }}" class="btn btn-sm {{ 'btn-primary' if status_filter=='approved' else 'btn-secondary' }}">Approved</a>
+  <a href="{{ url_for('admin.topics', status='rejected') }}" class="btn btn-sm {{ 'btn-primary' if status_filter=='rejected' else 'btn-secondary' }}">Rejected</a>
+</div>
+
+<div class="card">
+  <table>
+    <thead><tr><th>Title</th><th>Student</th><th>Supervisor</th><th>Status</th><th>Submitted</th></tr></thead>
+    <tbody>
+      {% for t in topics %}
+      <tr>
+        <td>{{ t.title }}</td>
+        <td>{{ t.student.full_name }}</td>
+        <td>{{ t.supervisor.full_name if t.supervisor else "," }}</td>
+        <td><span class="badge badge-{{ t.status }}">{{ t.status }}</span></td>
+        <td class="mono">{{ t.created_at.strftime("%d %b %Y") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

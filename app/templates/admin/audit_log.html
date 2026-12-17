@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Audit Log{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="page-eyebrow">System administration</span>
+    <h1>Audit log</h1>
+  </div>
+</div>
+
+<div class="card">
+  <table>
+    <thead><tr><th>User</th><th>Action</th><th>Details</th><th>IP</th><th>Time</th></tr></thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td>{{ log.user.full_name if log.user else "," }}</td>
+        <td>{{ log.action.replace('_',' ') }}</td>
+        <td class="muted" style="font-size:12px;">{{ log.details or "" }}</td>
+        <td class="mono" style="font-size:11px;">{{ log.ip_address or "" }}</td>
+        <td class="mono">{{ log.created_at.strftime("%d %b %Y, %H:%M") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

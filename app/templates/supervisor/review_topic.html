@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Review Topic{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="page-eyebrow">Review · Project record #{{ topic.id }}</span>
+    <h1>{{ topic.title }}</h1>
+    <p>Student: {{ topic.student.full_name }} ({{ topic.student.level or "," }}) · Status:
+      <span class="badge badge-{{ topic.status }}">{{ topic.status }}</span></p>
+  </div>
+  <a href="{{ url_for('supervisor.dashboard') }}" class="btn btn-secondary">Back to queue</a>
+</div>
+
+{% if topic.abstract %}
+<div class="card">
+  <div class="card-title">Abstract</div>
+  <p style="font-size:14px; color:var(--ink-soft); line-height:1.6;">{{ topic.abstract }}</p>
+</div>
+{% endif %}
+
+{% set s = topic.similarity_score_at_submission or 0 %}
+<div class="card">
+  <div class="stamp-row">
+    {% set band = 'high' if s >= 0.75 else ('medium' if s >= 0.45 else 'low') %}
+    <div class="stamp band-{{ band }}">
+      <span class="stamp-value">{{ (s * 100)|round|int }}%</span>
+      <span class="stamp-caption">at submission</span>
+    </div>
+    <div class="stamp-desc">
+      <h4>Topic uniqueness at submission time</h4>
+      <p>Compared against the archive of existing topics when the student submitted this title.</p>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Uploaded documents</div>
+  {% if topic.documents %}
+  <table>
+    <thead><tr><th>File</th><th>Type</th><th>Uploaded</th><th></th></tr></thead>
+    <tbody>
+      {% for doc in topic.documents|sort(attribute='uploaded_at', reverse=true) %}
+      <tr>
+        <td>{{ doc.filename }}</td>
+        <td>{{ doc.doc_type.replace('_',' ')|title }}</td>
+        <td class="mono">{{ doc.uploaded_at.strftime("%d %b %Y, %H:%M") }}</td>
+        <td class="btn-row">
+          {% if doc.similarity_reports %}
+          <a href="{{ url_for('student.view_report', document_id=doc.id) }}" class="btn btn-secondary btn-sm">Similarity report</a>
+          {% endif %}
+          <a href="{{ url_for('student.download_document', document_id=doc.id) }}" class="btn btn-secondary btn-sm">Download</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted" style="font-size:13px;">No documents uploaded yet.</p>
+  {% endif %}
+</div>
+
+{% if topic.status == 'pending' %}
+<div class="card">
+  <div class="card-title">Decision</div>
+  <form method="POST" action="{{ url_for('supervisor.decide_topic', topic_id=topic.id) }}">
+    <div class="field">
+      <label for="comment">Comment (visible to student)</label>
+      <textarea id="comment" name="comment" rows="4" placeholder="Optional feedback or reason for the decision"></textarea>
+    </div>
+    <div class="btn-row">
+      <button type="submit" name="decision" value="approved" class="btn btn-primary">Approve topic</button>
+      <button type="submit" name="decision" value="rejected" class="btn btn-danger">Reject topic</button>
+    </div>
+  </form>
+</div>
+{% else %}
+<div class="card" style="border-left:4px solid {{ 'var(--green-ok)' if topic.status == 'approved' else 'var(--seal-red)' }};">
+  <div class="card-title">Decision recorded</div>
+  <p style="font-size:14px;">
+    Marked <strong>{{ topic.status }}</strong>
+    {% if topic.reviewed_at %} on {{ topic.reviewed_at.strftime("%d %b %Y") }}{% endif %}.
+  </p>
+  {% if topic.supervisor_comment %}<p style="font-size:14px; color:var(--ink-soft);">"{{ topic.supervisor_comment }}"</p>{% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

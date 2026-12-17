@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}SAPMP{% endblock %} · Waziri Umaru Federal Polytechnic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+
+<div class="frame">
+  <header class="topband">
+    <div class="topband-inner">
+      <a href="{{ url_for('main.index') }}" class="brand">
+        <span class="brand-mark">§</span>
+        <span class="brand-text">
+          <span class="brand-line1">SAPMP</span>
+          <span class="brand-line2">Smart Academic Project &amp; Plagiarism Registry</span>
+        </span>
+      </a>
+
+      {% if current_user.is_authenticated %}
+      <nav class="topnav">
+        {% if current_user.role == 'student' %}
+          <a href="{{ url_for('student.dashboard') }}">My Projects</a>
+          <a href="{{ url_for('student.submit_topic') }}">Submit Topic</a>
+        {% elif current_user.role == 'supervisor' %}
+          <a href="{{ url_for('supervisor.dashboard') }}">Review Queue</a>
+          <a href="{{ url_for('supervisor.my_students') }}">My Students</a>
+        {% elif current_user.role == 'admin' %}
+          <a href="{{ url_for('admin.dashboard') }}">Overview</a>
+          <a href="{{ url_for('admin.users') }}">Users</a>
+          <a href="{{ url_for('admin.topics') }}">Topics</a>
+          <a href="{{ url_for('admin.similarity_reports') }}">Similarity</a>
+        {% endif %}
+        <a href="{{ url_for('main.notifications') }}" class="bell">
+          Notices
+          {% if unread_notifications %}<span class="bell-count">{{ unread_notifications }}</span>{% endif %}
+        </a>
+        <a href="{{ url_for('auth.logout') }}" class="logout">Sign out</a>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">
+            <span class="flash-glyph">
+              {% if category == 'success' %}✓{% elif category == 'danger' %}✕{% elif category == 'warning' %}!{% else %}i{% endif %}
+            </span>
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footbar">
+    <span>Department of Computer Engineering, Waziri Umaru Federal Polytechnic, Birnin Kebbi</span>
+    <span class="footbar-right">
+      <span class="footbar-ref">PRJ 497, Undergraduate Thesis I</span>
+      <span class="footbar-credit">By Sadiq Buhari Bello (2510401300039) · Supervisor: Dr. Gabriel Akinremi, Iconic University, Sokoto</span>
+    </span>
+  </footer>
+</div>
+
+</body>
+</html>

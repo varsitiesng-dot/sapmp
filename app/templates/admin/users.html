@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="page-eyebrow">System administration</span>
+    <h1>Users</h1>
+  </div>
+</div>
+
+<div class="btn-row" style="margin-bottom:18px;">
+  <a href="{{ url_for('admin.users') }}" class="btn btn-sm {{ 'btn-primary' if not role_filter else 'btn-secondary' }}">All</a>
+  <a href="{{ url_for('admin.users', role='student') }}" class="btn btn-sm {{ 'btn-primary' if role_filter=='student' else 'btn-secondary' }}">Students</a>
+  <a href="{{ url_for('admin.users', role='supervisor') }}" class="btn btn-sm {{ 'btn-primary' if role_filter=='supervisor' else 'btn-secondary' }}">Supervisors</a>
+  <a href="{{ url_for('admin.users', role='admin') }}" class="btn btn-sm {{ 'btn-primary' if role_filter=='admin' else 'btn-secondary' }}">Admins</a>
+</div>
+
+<div class="card">
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.full_name }}</td>
+        <td class="mono" style="font-size:12px;">{{ u.email }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('admin.change_role', user_id=u.id) }}" style="display:inline-flex; gap:6px;">
+            <select name="role" onchange="this.form.submit()" style="font-size:12px; padding:4px 8px;">
+              <option value="student" {{ 'selected' if u.role=='student' }}>student</option>
+              <option value="supervisor" {{ 'selected' if u.role=='supervisor' }}>supervisor</option>
+              <option value="admin" {{ 'selected' if u.role=='admin' }}>admin</option>
+            </select>
+          </form>
+        </td>
+        <td><span class="badge badge-{{ 'approved' if u.is_active_account else 'rejected' }}">{{ 'active' if u.is_active_account else 'disabled' }}</span></td>
+        <td class="mono">{{ u.created_at.strftime("%d %b %Y") }}</td>
+        <td>
+          {% if u.id != current_user.id %}
+          <form method="POST" action="{{ url_for('admin.toggle_active', user_id=u.id) }}">
+            <button type="submit" class="btn btn-sm {{ 'btn-danger' if u.is_active_account else 'btn-secondary' }}">
+              {{ 'Deactivate' if u.is_active_account else 'Reactivate' }}
+            </button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

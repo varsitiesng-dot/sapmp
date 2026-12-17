@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Review Queue{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="page-eyebrow">Supervisor workspace</span>
+    <h1>Review queue</h1>
+    <p>{{ current_user.full_name }} · {{ current_user.department }}</p>
+  </div>
+</div>
+
+<div class="grid-3" style="margin-bottom: 30px;">
+  <div class="stat-tile gold">
+    <div class="num">{{ pending|length }}</div>
+    <div class="label">Pending review</div>
+  </div>
+  <div class="stat-tile ok">
+    <div class="num">{{ approved|length }}</div>
+    <div class="label">Approved</div>
+  </div>
+  <div class="stat-tile warn">
+    <div class="num">{{ rejected|length }}</div>
+    <div class="label">Rejected</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Pending topics</div>
+  {% if pending %}
+  <table>
+    <thead><tr><th>Title</th><th>Student</th><th>Uniqueness</th><th>Submitted</th><th></th></tr></thead>
+    <tbody>
+      {% for topic in pending %}
+      <tr>
+        <td><strong>{{ topic.title }}</strong></td>
+        <td>{{ topic.student.full_name }}</td>
+        <td>
+          {% set s = topic.similarity_score_at_submission or 0 %}
+          <span class="badge badge-{{ 'rejected' if s >= 0.75 else ('pending' if s >= 0.45 else 'approved') }}">
+            {{ (s * 100)|round|int }}% match
+          </span>
+        </td>
+        <td class="mono">{{ topic.created_at.strftime("%d %b %Y") }}</td>
+        <td><a href="{{ url_for('supervisor.review_topic', topic_id=topic.id) }}" class="btn btn-primary btn-sm">Review</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted" style="font-size:13px;">No topics awaiting review.</p>
+  {% endif %}
+</div>
+
+{% endblock %}
